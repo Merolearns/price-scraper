@@ -3,7 +3,9 @@
 import re
 
 # first number-ish chunk in the string; ignores "Sale:", "-", "from", etc.
-_PRICE_RE = re.compile(r"-?\d[\d.,]*\d|-?\d")
+# the trailing alternatives catch leading-decimal prices like "$.99",
+# which used to match as "99" and parse as $99.00.
+_PRICE_RE = re.compile(r"-?\d[\d.,]*\d|-?\d|-?\.\d+|-?,\d+")
 
 
 def parse_price(raw):

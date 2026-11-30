@@ -19,6 +19,10 @@ from parsers import parse_price
     ("24,99", 24.99),            # bare EU decimal
     ("1.299", 1299.00),          # EU thousands
     ("€1.299.000", 1299000.00),  # EU thousands, several groups
+    ("$.99", 0.99),              # leading-decimal price, no whole part
+    ("€,99", 0.99),              # leading-decimal, EU separator
+    ("-.50", -0.50),             # negative leading-decimal
+    ("from $.99", 0.99),         # leading-decimal after a word
 ])
 def test_parse_price(raw, expected):
     assert parse_price(raw) == pytest.approx(expected)
