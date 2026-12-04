@@ -94,3 +94,12 @@ def test_add_config_not_a_list_refused_and_untouched(
     assert _run_add(monkeypatch, tmp_path, _answers()) == 1
     assert "no 'sites' list" in capsys.readouterr().err
     assert cfg.read_text() == '"just a string"'
+
+
+def test_extract_price_joins_split_price_elements():
+    # Shops often render the thousands and the rest in separate spans.
+    # get_text(" ") joins them with a space ("1 299,00"), which used to
+    # parse as 1.00 and fire a false price-drop alert.
+    html = "<div class='p'><span>1</span><span>299,00</span></div>"
+    price, _title = scraper.extract_price(html, ".p")
+    assert price == 1299.00

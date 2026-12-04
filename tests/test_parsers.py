@@ -23,6 +23,13 @@ from parsers import parse_price
     ("€,99", 0.99),              # leading-decimal, EU separator
     ("-.50", -0.50),             # negative leading-decimal
     ("from $.99", 0.99),         # leading-decimal after a word
+    ("1 299,00 €", 1299.00),     # space-grouped thousands
+    ("1\u00a0299,00 €", 1299.00),  # non-breaking space group
+    ("1\u202f299,00 €", 1299.00),  # narrow non-breaking space group
+    ("1 299", 1299.00),          # space-grouped, no decimals
+    ("1 299.00", 1299.00),       # space group with US decimal
+    ("12 345 678,90", 12345678.90),  # several space groups
+    ("2 500g", 2.00),            # size text: must not merge into 2500
 ])
 def test_parse_price(raw, expected):
     assert parse_price(raw) == pytest.approx(expected)
