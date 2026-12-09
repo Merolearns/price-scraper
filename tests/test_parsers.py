@@ -30,6 +30,10 @@ from parsers import parse_price
     ("1 299.00", 1299.00),       # space group with US decimal
     ("12 345 678,90", 12345678.90),  # several space groups
     ("2 500g", 2.00),            # size text: must not merge into 2500
+    ("CHF 1'299.00", 1299.00),   # apostrophe-grouped thousands (Swiss)
+    ("CHF 1\u2019299.00", 1299.00),  # curly-apostrophe variant
+    ("12'345'678.90", 12345678.90),  # several apostrophe groups
+    ("2'500g", 2.00),            # size text: must not merge into 2500
 ])
 def test_parse_price(raw, expected):
     assert parse_price(raw) == pytest.approx(expected)

@@ -5,14 +5,15 @@ import re
 # first number-ish chunk in the string; ignores "Sale:", "-", "from", etc.
 # the trailing alternatives catch leading-decimal prices like "$.99",
 # which used to match as "99" and parse as $99.00.
-# the leading alternative catches space-grouped thousands ("1 299,00 €",
-# also with the non-breaking spaces EU shops use, and prices whose whole
+# the leading alternative catches space/apostrophe-grouped thousands
+# ("1 299,00 €", Swiss "1'299.00", also with the non-breaking spaces EU
+# shops use, and prices whose whole
 # and decimal parts sit in separate elements -- get_text(" ") joins those
 # with a space). Without it the match stopped at the space and a
 # 1,299 item was recorded as 1.00, firing a false price-drop alert.
 # The lookahead keeps size text like "500ml" from merging into a group.
 _PRICE_RE = re.compile(
-    r"-?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?(?![\dA-Za-z])"
+    r"-?\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+(?:[.,]\d+)?(?![\dA-Za-z])"
     r"|-?\d[\d.,]*\d|-?\d|-?\.\d+|-?,\d+"
 )
 
@@ -41,8 +42,9 @@ def parse_price(raw):
 def _normalize_decimal(number):
     """Decide which of '.' / ',' is the decimal separator."""
     negative = number.startswith("-")
-    # space-grouped thousands: the spaces are separators, not decimals
-    body = number.lstrip("-").replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
+    # space/apostrophe-grouped thousands: separators, not decimals
+    body = (number.lstrip("-").replace(" ", "").replace("\u00a0", "")
+            .replace("\u202f", "").replace("'", "").replace("\u2019", ""))
     has_dot = "." in body
     has_comma = "," in body
 
