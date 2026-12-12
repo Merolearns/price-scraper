@@ -8,6 +8,7 @@ venv/
 # project-specific
 history/
 sites.json
+robots-cache.json
 *.log
 
 # pytest

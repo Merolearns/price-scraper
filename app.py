@@ -157,7 +157,7 @@ def index():
     return _render_index()
 
 
-@app.route("/product/<name>", methods=["GET"])
+@app.route("/product/<path:name>", methods=["GET"])
 def product_detail(name):
     site = _site_by_name(name)
     if site is None:
@@ -188,7 +188,7 @@ def product_detail(name):
     )
 
 
-@app.route("/check/<name>", methods=["POST"])
+@app.route("/check/<path:name>", methods=["POST"])
 def check_one(name):
     site = _site_by_name(name)
     if site is None:

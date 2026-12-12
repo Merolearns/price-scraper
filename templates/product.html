@@ -29,7 +29,7 @@
       {% else %}
       first price recorded
       {% endif %}
-      {% if site.alert_below is not none %}
+      {% if site.alert_below is defined and site.alert_below is not none %}
       &middot; alert when below ${{ "%.2f"|format(site.alert_below) }}
       {% endif %}
     </p>
@@ -91,7 +91,7 @@
       {% if site.title_selector %}
       <li><strong>Title selector:</strong> <code>{{ site.title_selector }}</code></li>
       {% endif %}
-      {% if site.alert_below is not none %}
+      {% if site.alert_below is defined and site.alert_below is not none %}
       <li><strong>Alert:</strong> when the price drops to ${{ "%.2f"|format(site.alert_below) }} or below.</li>
       {% else %}
       <li><strong>Alert:</strong> none set — any drop from the last recorded price is reported.</li>

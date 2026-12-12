@@ -224,3 +224,18 @@ def test_check_all_records_each_site(client, tmp_path, monkeypatch):
 def test_check_missing_product_is_404(client):
     resp = client.post("/check/Nope")
     assert resp.status_code == 404
+
+
+def test_product_name_with_slash_is_reachable(client, tmp_path, monkeypatch):
+    # "AC/DC Widget" was accepted and listed, but the string converter
+    # never matched the slash in its detail/check URLs, so both 404ed
+    _write_config(tmp_path, [_site(name="AC/DC Widget")])
+    monkeypatch.setattr(app_module, "PoliteFetcher", FakeFetcher)
+
+    resp = client.get("/product/AC/DC%20Widget")
+    assert resp.status_code == 200
+    assert b"AC/DC Widget" in resp.data
+
+    resp = client.post("/check/AC/DC%20Widget")
+    assert resp.status_code == 200
+    assert b"$19.99" in resp.data
