@@ -80,6 +80,21 @@ def test_duplicate_names_rejected():
         validate_sites([good_site(), good_site()])
 
 
+@pytest.mark.parametrize("first,second", [
+    ("Widget", "widget"),
+    ("AC/DC Widget", "AC DC Widget"),
+    ("Widget!", "Widget?"),
+])
+def test_names_sharing_a_history_file_rejected(first, second):
+    # different names, same slug: both products would append to one
+    # history file and merge their price histories
+    with pytest.raises(ValueError, match="share the history file"):
+        validate_sites([
+            good_site(name=first),
+            good_site(name=second, url="https://example.com/o"),
+        ])
+
+
 def test_bad_alert_below_rejected():
     with pytest.raises(ValueError, match="not a number"):
         validate_sites([good_site(alert_below="cheap")])

@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 
 from fetcher import PoliteFetcher, RobotsDenied
 from parsers import parse_price
-from storage import append_price, last_price, load_history
+from storage import append_price, history_path, last_price, load_history
 
 log = logging.getLogger("price-scraper")
 
@@ -66,13 +66,14 @@ def validate_sites(sites):
     if not isinstance(sites, list) or not sites:
         raise ValueError("config must hold a non-empty list of sites")
     seen = set()
+    history_files = {}
     for i, site in enumerate(sites):
         if not isinstance(site, dict):
             raise ValueError(
                 f"site #{i + 1}: expected an object, got {type(site).__name__}"
             )
         name = site.get("name")
-        if not name:
+        if not isinstance(name, str) or not name.strip():
             raise ValueError(f"site #{i + 1}: missing required 'name'")
         for key in ("url", "price_selector"):
             if not site.get(key):
@@ -91,6 +92,19 @@ def validate_sites(sites):
         if name in seen:
             raise ValueError(f"site {name!r}: duplicate site name")
         seen.add(name)
+        # History is one file per product, named by a lossy slug of the
+        # name -- "Widget"/"widget" and "AC/DC Widget"/"AC DC Widget"
+        # are different names but the same file, so their price
+        # histories merged and each product's "previous price" was
+        # whatever the other one last recorded.
+        history_file = history_path(name).name
+        if history_file in history_files:
+            raise ValueError(
+                f"site {name!r}: would share the history file "
+                f"{history_file!r} with {history_files[history_file]!r} -- "
+                f"rename one of them"
+            )
+        history_files[history_file] = name
         threshold = site.get("alert_below")
         if threshold is not None:
             try:
