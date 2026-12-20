@@ -133,3 +133,11 @@ def test_non_string_url_rejected():
 
 def test_plain_http_url_is_fine():
     validate_sites([good_site(url="http://example.com/w")])
+
+
+def test_non_finite_alert_below_rejected():
+    # float() parses "nan"/"inf" too -- a nan threshold never fires and
+    # an inf one fires on every check, so both must fail validation
+    for bad in ("nan", "inf", "-inf", float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="alert_below"):
+            validate_sites([good_site(alert_below=bad)])

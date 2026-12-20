@@ -4,6 +4,7 @@
 import argparse
 import json
 import logging
+import math
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -108,10 +109,19 @@ def validate_sites(sites):
         threshold = site.get("alert_below")
         if threshold is not None:
             try:
-                float(threshold)
+                threshold_value = float(threshold)
             except (TypeError, ValueError):
                 raise ValueError(
                     f"site {name!r}: alert_below {threshold!r} is not a number"
+                )
+            # float() also parses "nan" and "inf" -- a nan threshold
+            # never fires (every comparison is False) and an inf one
+            # fires on every check, so both silently did the opposite
+            # of what the user asked for.
+            if not math.isfinite(threshold_value):
+                raise ValueError(
+                    f"site {name!r}: alert_below {threshold!r} is not a "
+                    f"finite number"
                 )
 
 
