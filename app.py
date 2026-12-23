@@ -27,9 +27,17 @@ HISTORY_DIR = BASE / "history"
 def _load_sites():
     """Configured sites, or [] when sites.json is missing or broken."""
     try:
-        return load_config(str(CONFIG))
+        sites = load_config(str(CONFIG))
     except ValueError:
         return []
+    # load_config passes a bare JSON value straight through -- a
+    # sites.json holding just a string or a number came back as-is and
+    # the dashboard died on site["name"] with a TypeError (500).
+    # Anything that isn't a list of site objects is a broken config,
+    # and the dashboard's broken-config state is the empty list.
+    if not isinstance(sites, list):
+        return []
+    return [site for site in sites if isinstance(site, dict)]
 
 
 def _site_by_name(name):

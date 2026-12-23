@@ -88,6 +88,17 @@ def test_check_now_string_alert_below_alerts(client, tmp_path, monkeypatch):
     assert b"Below target" in resp.data
 
 
+def test_dashboard_non_list_config_does_not_500(client, tmp_path):
+    # a sites.json holding a bare JSON string (a truncated or
+    # hand-mangled save) passed load_config straight through, and
+    # the dashboard died on site["name"] with a TypeError
+    (tmp_path / "sites.json").write_text(json.dumps("just a string"))
+
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"No products tracked yet" in resp.data
+
+
 def test_product_detail(client, tmp_path):
     _write_config(tmp_path, [_site(alert_below=15.00)])
     from storage import append_price
