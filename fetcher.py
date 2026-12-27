@@ -94,8 +94,20 @@ class PoliteFetcher:
         """robots.txt text for a domain, cached on disk for 24h across runs."""
         cache = _load_json(self.robots_cache)
         entry = cache.get(domain)
-        if entry and time.time() - entry.get("fetched_at", 0) < ROBOTS_CACHE_TTL:
-            return entry.get("body")
+        # A hand-edited or half-written cache can hold anything under a
+        # domain key -- a bare string, a string timestamp, a non-string
+        # body -- and entry.get()/the subtraction/the splitlines() in
+        # _allowed() each crashed on one of those, killing the scrape
+        # over a file that is only a cache. Only a well-formed fresh
+        # entry counts; anything else falls through to a refetch.
+        if isinstance(entry, dict):
+            fetched_at = entry.get("fetched_at")
+            body = entry.get("body")
+            if (isinstance(fetched_at, (int, float))
+                    and not isinstance(fetched_at, bool)
+                    and isinstance(body, str)
+                    and time.time() - fetched_at < ROBOTS_CACHE_TTL):
+                return body
 
         try:
             req = urllib.request.Request(

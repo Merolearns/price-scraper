@@ -64,6 +64,24 @@ def test_stale_cache_refetches(fake_robots, tmp_path):
     assert len(fake_robots) == 1  # expired entry was re-fetched
 
 
+@pytest.mark.parametrize("entry", [
+    "oops",
+    {"fetched_at": "recent", "body": ROBOTS},
+    {"fetched_at": 9999999999, "body": 123},
+])
+def test_malformed_cache_entry_refetches(fake_robots, tmp_path, entry):
+    # a hand-edited cache entry used to crash _allowed() three different
+    # ways (.get on a str, float - str, .splitlines on an int); a bad
+    # entry is just a cache miss and robots.txt is refetched
+    import json
+
+    cache = tmp_path / "robots.json"
+    cache.write_text(json.dumps({"shop.example": entry}))
+    f = PoliteFetcher(robots_cache=str(cache))
+    assert f._allowed("https://shop.example/private/thing", "shop.example") is False
+    assert len(fake_robots) == 1
+
+
 def test_unreadable_robots_allows_everything(monkeypatch, tmp_path):
     def boom(req, timeout=None):
         raise OSError("no robots.txt here")
